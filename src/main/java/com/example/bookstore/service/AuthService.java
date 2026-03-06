@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class AuthService {
+
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
 
@@ -15,22 +16,28 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public User registerUser(User user) {
+    public User loginUser(User user) {
+
+        //Check if username is empty
         if(user.getUsername() == null || user.getUsername().trim().isEmpty()) {
             throw new RuntimeException("Username cannot be empty");
         }
 
-        if(user.getPassword() == null || user.getPassword().length() < 8 ){
-            throw new RuntimeException("Password must be at least 8 characters");
+        //Check if password is empty OR password is less than 8 characters
+        if(user.getPassword() == null || user.getPassword().length() < 8) {
+            throw new RuntimeException("Password cannot be empty");
         }
 
-        if(userRepository.findByUsername(user.getUsername()).isPresent()) {
-            throw new RuntimeException("Username already exists");
+        //Find user by username
+        User existingUser = userRepository.findByUsername(user.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // Check password using BCrypt
+        if(!passwordEncoder.matches(user.getPassword(), existingUser.getPassword())) {
+            throw new RuntimeException("Invalid password");
         }
 
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        return existingUser;
 
-        return userRepository.save(user);
     }
-
 }
