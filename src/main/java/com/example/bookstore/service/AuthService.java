@@ -1,43 +1,50 @@
 package com.example.bookstore.service;
 
+import com.example.bookstore.dto.LoginResponseDTO;
+import com.example.bookstore.dto.LoginRequestDTO;
 import com.example.bookstore.entity.User;
 import com.example.bookstore.repository.UserRepository;
+import com.example.bookstore.config.JwtTokenUtil;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.sql.SQLOutput;
 
 @Service
 public class AuthService {
 
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
+    private final JwtTokenUtil jwtTokenUtil;
 
-    public AuthService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder){
+    public AuthService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder, JwtTokenUtil jwtTokenUtil){
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtTokenUtil =  jwtTokenUtil;
     }
 
-    public User loginUser(User user) {
+    public LoginResponseDTO loginUser(LoginRequestDTO request) {
 
-        //Check if username is empty
-        if(user.getUsername() == null || user.getUsername().trim().isEmpty()) {
+        if(request.getUsername() == null || request.getUsername().trim().isEmpty()) {
             throw new RuntimeException("Username cannot be empty");
         }
 
-        //Check if password is empty OR password is less than 8 characters
-        if(user.getPassword() == null || user.getPassword().length() < 8) {
+        if(request.getPassword() == null || request.getPassword().length() < 8) {
             throw new RuntimeException("Password cannot be empty");
         }
 
-        //Find user by username
-        User existingUser = userRepository.findByUsername(user.getUsername())
+        User existingUser = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Check password using BCrypt
-        if(!passwordEncoder.matches(user.getPassword(), existingUser.getPassword())) {
+        if(!passwordEncoder.matches(request.getPassword(), existingUser.getPassword())) {
             throw new RuntimeException("Invalid password");
         }
 
-        return existingUser;
+        String token = jwtTokenUtil.generateToken(existingUser.getUsername());
 
+        System.out.println("Test");
+        return new LoginResponseDTO(
+                token
+        );
     }
 }

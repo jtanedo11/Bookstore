@@ -1,5 +1,9 @@
 package com.example.bookstore.controller;
 
+import com.example.bookstore.dto.LoginResponseDTO;
+import com.example.bookstore.dto.LoginRequestDTO;
+import com.example.bookstore.dto.RegisterResponseDTO;
+import com.example.bookstore.dto.RegisterRequestDTO;
 import com.example.bookstore.entity.User;
 import com.example.bookstore.service.AuthService;
 import com.example.bookstore.service.UserService;
@@ -18,12 +22,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public User login(@RequestBody User user){
-        return authService.loginUser(user);
+    public LoginResponseDTO login(@RequestBody LoginRequestDTO request){
+        return authService.loginUser(request);
     }
 
     @PostMapping("/register")
-    public User register(@RequestBody User user){
-        return userService.registerUser(user);
+    public RegisterResponseDTO register(@RequestBody RegisterRequestDTO request){
+        return userService.registerUser(request);
     }
 }

@@ -1,5 +1,7 @@
 package com.example.bookstore.service;
 
+import com.example.bookstore.dto.RegisterResponseDTO;
+import com.example.bookstore.dto.RegisterRequestDTO;
 import com.example.bookstore.entity.User;
 import com.example.bookstore.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -16,26 +18,37 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public User registerUser(User user) {
+    public RegisterResponseDTO registerUser(RegisterRequestDTO request) {
 
         //Check if username is empty
-        if(user.getUsername() == null || user.getUsername().trim().isEmpty()) {
+        if(request.getUsername() == null || request.getUsername().trim().isEmpty()) {
             throw new RuntimeException("Username cannot be empty");
         }
 
         //Check if password is empty OR less than 8 characters
-        if(user.getPassword() == null || user.getPassword().length() < 8 ){
+        if(request.getPassword() == null || request.getPassword().length() < 8 ){
             throw new RuntimeException("Password must be at least 8 characters");
         }
 
         //Check if username already exists
-        if(userRepository.findByUsername(user.getUsername()).isPresent()) {
+        if(userRepository.findByUsername(request.getUsername()).isPresent()) {
             throw new RuntimeException("Username already exists");
         }
 
-        //Hash the password
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        User user = new User();
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setUsername(request.getUsername());
 
-        return userRepository.save(user);
+        //Hash the password
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+
+
+        User savedUser = userRepository.save(user);
+
+        return new RegisterResponseDTO(
+                savedUser.getId(),
+                savedUser.getUsername()
+        );
     }
 }
