@@ -40,5 +40,5 @@ public class Book {
     private List<OrderItems> orderItems;
 
     @OneToMany(mappedBy = "book")
-    private List<Cart> cartItems;
+    private List<CartItems> cartItems;
 }
