@@ -12,6 +12,7 @@ public class CartResponseDTO {
 
     private Long cartId;
     private Long userId;
+    private Double totalPrice;
     private List<CartItemDTO> items;
 
     @Data

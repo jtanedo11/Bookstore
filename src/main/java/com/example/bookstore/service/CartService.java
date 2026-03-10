@@ -1,5 +1,6 @@
 package com.example.bookstore.service;
 
+import com.example.bookstore.dto.CartResponseDTO;
 import com.example.bookstore.entity.User;
 import com.example.bookstore.entity.Book;
 import com.example.bookstore.entity.Cart;
@@ -9,6 +10,8 @@ import com.example.bookstore.repository.CartItemsRepository;
 import com.example.bookstore.repository.CartRepository;
 import com.example.bookstore.repository.UserRepository;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class CartService {
@@ -28,7 +31,7 @@ public class CartService {
         this.userRepository = userRepository;
     }
 
-    public CartItems addToCart(Long userId, Long bookId, int quantity) {
+    public CartResponseDTO addToCart(Long userId, Long bookId, int quantity) {
 
         User user = userRepository.findById(userId).orElseThrow();
         Book book = bookRepository.findById(bookId).orElseThrow();
@@ -40,21 +43,97 @@ public class CartService {
                     return cartRepository.save(newCart);
                 });
 
-        CartItems cartItem = cartItemsRepository
-                .findByCartAndBook(cart, book)
-                .orElse(null);
+        CartItems cartItem = cartItemsRepository.findByCartAndBook(cart, book).orElse(null);
 
         if (cartItem != null) {
             cartItem.setQuantity(cartItem.getQuantity() + quantity);
+            cartItemsRepository.save(cartItem);
         } else {
             cartItem = new CartItems();
             cartItem.setCart(cart);
             cartItem.setBook(book);
             cartItem.setQuantity(quantity);
+
+            cart.getCartItems().add(cartItem);
         }
 
-        return cartItemsRepository.save(cartItem);
+        recalculateCartTotal(cart);
+        cartRepository.save(cart);
+        return mapCartToDTO(cart);
+    }
 
-//        return cart;
+    public CartResponseDTO updateCartItemQuantity(User user, Long bookId, int quantity) {
+        Cart cart = cartRepository.findByUser(user)
+                .orElseThrow(() -> new RuntimeException("Cart not found"));
+
+        Book book = bookRepository.findById(bookId)
+                .orElseThrow(() -> new RuntimeException("Book not found"));
+
+        CartItems cartItem = cartItemsRepository
+                .findByCartAndBook(cart, book)
+                .orElseThrow(() -> new RuntimeException("Item not in cart"));
+
+        if (quantity <= 0) {
+            cartItemsRepository.delete(cartItem);
+            cart.getCartItems().remove(cartItem);
+        } else {
+            cartItem.setQuantity(quantity);
+            cartItemsRepository.save(cartItem);
+            if (!cart.getCartItems().contains(cartItem)) {
+                cart.getCartItems().add(cartItem);
+            }
+        }
+
+        recalculateCartTotal(cart);
+        cartRepository.save(cart);
+        return mapCartToDTO(cart);
+    }
+
+    public CartResponseDTO removeItemFromCart(User user, Long bookId) {
+        Cart cart = cartRepository.findByUser(user)
+                .orElseThrow(() -> new RuntimeException("Cart not found"));
+
+        Book book = bookRepository.findById(bookId)
+                .orElseThrow(() -> new RuntimeException("Book not found"));
+
+        CartItems cartItem = cartItemsRepository
+                .findByCartAndBook(cart, book)
+                .orElseThrow(() -> new RuntimeException("Item not in cart"));
+
+        cartItemsRepository.delete(cartItem);
+        recalculateCartTotal(cart);
+
+        return mapCartToDTO(cart);
+    }
+
+    private void recalculateCartTotal(Cart cart) {
+        double total = cart.getCartItems().stream()
+                .mapToDouble(ci -> ci.getBook().getPrice() * ci.getQuantity())
+                .sum();
+        cart.setTotalPrice(total);
+
+//        if (cart.getCartItems().isEmpty()) {
+//            cartRepository.delete(cart);
+//        } else {
+//            cartRepository.save(cart);
+//        }
+    }
+
+    // Map Cart entity to DTO
+    private CartResponseDTO mapCartToDTO(Cart cart) {
+        List<CartResponseDTO.CartItemDTO> items = cart.getCartItems().stream()
+                .map(ci -> new CartResponseDTO.CartItemDTO(
+                        ci.getBook().getId(),
+                        ci.getBook().getTitle(),
+                        ci.getQuantity()
+                ))
+                .toList();
+
+        return new CartResponseDTO(
+                cart.getId(),
+                cart.getUser().getId(),
+                cart.getTotalPrice(),
+                items
+        );
     }
 }

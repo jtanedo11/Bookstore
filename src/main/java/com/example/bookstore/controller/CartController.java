@@ -6,8 +6,10 @@ import com.example.bookstore.dto.CartResponseDTO;
 import com.example.bookstore.entity.Cart;
 import com.example.bookstore.entity.CartItems;
 import com.example.bookstore.entity.User;
+import com.example.bookstore.repository.CartRepository;
 import com.example.bookstore.repository.UserRepository;
 import com.example.bookstore.service.CartService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 import java.util.List;
@@ -18,27 +20,71 @@ public class CartController {
 
     private final CartService cartService;
     private final UserRepository userRepository;
+    private final CartRepository cartRepository;
 
-    public CartController(CartService cartService, UserRepository userRepository) {
+    public CartController(CartService cartService, UserRepository userRepository, CartRepository cartRepository) {
         this.cartService = cartService;
         this.userRepository = userRepository;
+        this.cartRepository = cartRepository;
     }
 
-    @PostMapping("/add")
-    public CartResponseDTO.CartItemDTO addToCart(
-            @RequestBody CartRequestDTO request,
-            Principal principal
-    ) {
+    @GetMapping("/my-cart")
+    public CartResponseDTO getMyCart(Principal principal) {
         String username = principal.getName();
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        CartItems cartItem = cartService.addToCart(user.getId(), request.getBookId(), request.getQuantity());
+        Cart cart = cartRepository.findByUser(user)
+                .orElseThrow(() -> new RuntimeException("Cart is empty"));
 
-        return new CartResponseDTO.CartItemDTO(
-                cartItem.getBook().getId(),
-                cartItem.getBook().getTitle(),
-                cartItem.getQuantity()
+        List<CartResponseDTO.CartItemDTO> items = cart.getCartItems().stream()
+                .map(ci -> new CartResponseDTO.CartItemDTO(
+                        ci.getBook().getId(),
+                        ci.getBook().getTitle(),
+                        ci.getQuantity()
+                ))
+                .toList();
+
+        return new CartResponseDTO(
+                cart.getId(),
+                cart.getUser().getId(),
+                cart.getTotalPrice(),
+                items
         );
     }
+
+    @PostMapping("/add")
+    public CartResponseDTO addToCart(
+            @RequestBody CartRequestDTO request,
+            Principal principal) {
+        User user = userRepository.findByUsername(principal.getName())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return cartService.addToCart(user.getId(), request.getBookId(), request.getQuantity());
+    }
+
+    @PutMapping("/my-cart/{bookId}")
+    public CartResponseDTO updateCartItem(
+            @PathVariable Long bookId,
+            @RequestParam int quantity,
+            Principal principal) {
+
+        User user = userRepository.findByUsername(principal.getName())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return cartService.updateCartItemQuantity(user, bookId, quantity);
+    }
+
+    @DeleteMapping("/my-cart/{bookId}")
+    public ResponseEntity<?> removeItem(
+            @PathVariable Long bookId,
+            Principal principal) {
+
+        User user = userRepository.findByUsername(principal.getName())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        cartService.removeItemFromCart(user, bookId);
+
+        return ResponseEntity.ok("Item removed from the cart");
+    }
+
 }
