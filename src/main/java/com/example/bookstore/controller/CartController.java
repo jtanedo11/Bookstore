@@ -28,9 +28,11 @@ public class CartController {
         this.cartRepository = cartRepository;
     }
 
-    @GetMapping("/my-cart")
+    @GetMapping
     public CartResponseDTO getMyCart(Principal principal) {
+
         String username = principal.getName();
+
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -53,31 +55,27 @@ public class CartController {
         );
     }
 
-    @PostMapping("/add")
-    public CartResponseDTO addToCart(
-            @RequestBody CartRequestDTO request,
-            Principal principal) {
+    @PostMapping("/items")
+    public CartResponseDTO addToCart(@RequestBody CartRequestDTO request, Principal principal) {
+
         User user = userRepository.findByUsername(principal.getName())
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return cartService.addToCart(user.getId(), request.getBookId(), request.getQuantity());
+
     }
 
     @PutMapping("/my-cart/{bookId}")
-    public CartResponseDTO updateCartItem(
-            @PathVariable Long bookId,
-            @RequestParam int quantity,
-            Principal principal) {
+    public CartResponseDTO updateCartItem(@PathVariable Long bookId, @RequestParam int quantity, Principal principal) {
 
         User user = userRepository.findByUsername(principal.getName())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         return cartService.updateCartItemQuantity(user, bookId, quantity);
+
     }
 
     @DeleteMapping("/my-cart/{bookId}")
-    public ResponseEntity<?> removeItem(
-            @PathVariable Long bookId,
-            Principal principal) {
+    public ResponseEntity<?> removeItem(@PathVariable Long bookId,Principal principal) {
 
         User user = userRepository.findByUsername(principal.getName())
                 .orElseThrow(() -> new RuntimeException("User not found"));

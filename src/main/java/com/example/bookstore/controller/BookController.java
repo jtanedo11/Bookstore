@@ -30,4 +30,16 @@ public class BookController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
+
+    //Search for books
+    @GetMapping("/search")
+    public List<Book> searchBooks(@RequestParam("q") String query) {
+        return bookService.searchBooks(query);
+    }
+
+    //Filter books by category
+    @GetMapping("/filter")
+    public List<Book> filterBooksByCategory(@RequestParam("categoryId") Long categoryId) {
+        return bookService.searchBooksByCategory(categoryId);
+    }
 }
