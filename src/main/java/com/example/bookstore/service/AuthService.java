@@ -41,8 +41,6 @@ public class AuthService {
         }
 
         String token = jwtTokenUtil.generateToken(existingUser.getUsername());
-
-        System.out.println("Test");
         return new LoginResponseDTO(
                 token
         );

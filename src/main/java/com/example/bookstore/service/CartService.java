@@ -125,6 +125,8 @@ public class CartService {
                 .map(ci -> new CartResponseDTO.CartItemDTO(
                         ci.getBook().getId(),
                         ci.getBook().getTitle(),
+                        ci.getBook().getIsbn(),
+                        ci.getBook().getPrice(),
                         ci.getQuantity()
                 ))
                 .toList();

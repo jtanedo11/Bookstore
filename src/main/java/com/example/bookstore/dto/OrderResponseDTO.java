@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -14,7 +15,7 @@ public class OrderResponseDTO {
     private Long orderId;
     private List<OrderItemDTO> items;
     private Double totalPrice;
-
+    private LocalDateTime orderDate;
     @Data
     @NoArgsConstructor
     @AllArgsConstructor

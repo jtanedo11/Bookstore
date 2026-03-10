@@ -36,13 +36,18 @@ public class CartController {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Cart is empty"));
+        Cart cart = cartRepository.findByUser(user).orElse(null);
+
+        if (cart == null) {
+            return new CartResponseDTO(null, user.getId(), 0.0, List.of());
+        }
 
         List<CartResponseDTO.CartItemDTO> items = cart.getCartItems().stream()
                 .map(ci -> new CartResponseDTO.CartItemDTO(
                         ci.getBook().getId(),
                         ci.getBook().getTitle(),
+                        ci.getBook().getIsbn(),
+                        ci.getBook().getPrice(),
                         ci.getQuantity()
                 ))
                 .toList();

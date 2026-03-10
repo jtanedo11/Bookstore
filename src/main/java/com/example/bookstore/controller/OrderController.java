@@ -29,14 +29,14 @@ public class OrderController {
 
     @GetMapping("/my-orders")
     public List<OrderResponseDTO> getOrdersForUser(Principal principal) {
-        // 1️⃣ Get logged-in user
+        // Get logged-in user
         User user = userRepository.findByUsername(principal.getName())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // 2️⃣ Fetch orders for this user, most recent first
+        // Fetch orders for this user, most recent first
         List<Order> orders = orderRepository.findByUserOrderByOrderDateDesc(user);
 
-        // 3️⃣ Convert each order to DTO
+        // Convert each order to DTO
         return orders.stream().map(order -> {
             List<OrderResponseDTO.OrderItemDTO> items = order.getOrder_items().stream()
                     .map(oi -> new OrderResponseDTO.OrderItemDTO(
@@ -47,7 +47,7 @@ public class OrderController {
                     ))
                     .toList();
 
-            return new OrderResponseDTO(order.getId(), items, order.getTotalPrice());
+            return new OrderResponseDTO(order.getId(), items, order.getTotalPrice(), order.getOrderDate());
         }).toList();
     }
 
@@ -71,7 +71,7 @@ public class OrderController {
                 .toList();
 
         // Return DTO
-        return new OrderResponseDTO(order.getId(), items, order.getTotalPrice());
+        return new OrderResponseDTO(order.getId(), items, order.getTotalPrice(), order.getOrderDate());
     }
 
 }

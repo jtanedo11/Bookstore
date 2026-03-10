@@ -76,10 +76,6 @@ public class BookStoreSeeder {
         books.add(new Book(null, "A People’s History of the United States", "Howard Zinn", 1576.00, "Tells American history from the perspective of ordinary people.", "9780060838652", categories.get(4), null, null));
         books.add(new Book(null, "1929: The Great Crash", "Andrew Ross Sorkin", 1768.00, "Describes the events leading to the stock market crash and the Great Depression.", "9780385523332", categories.get(4), null, null));
 
-
         bookRepository.saveAll(books);
-
-        System.out.println("Seeder completed: Categories and Books added!");
-
     }
 }
