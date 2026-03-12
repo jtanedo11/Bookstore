@@ -7,7 +7,5 @@ spring.datasource.password=DB_password
 spring.jpa.show-sql=true
 spring.jpa.hibernate.ddl-auto=update
 
-spring.profiles.active=dev
-
 jwt.secret=Secret_Key
 jwt.expiration=3600000

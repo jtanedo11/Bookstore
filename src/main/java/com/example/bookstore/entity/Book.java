@@ -32,7 +32,8 @@ public class Book {
     @Column(nullable = false)
     private String description;
 
-    private String isbn;
+    @Column(name = "cover_url")
+    private String coverURL;
 
     @ManyToOne
     @JoinColumn(name = "category_id")

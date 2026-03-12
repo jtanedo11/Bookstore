@@ -16,6 +16,7 @@ public class OrderResponseDTO {
     private List<OrderItemDTO> items;
     private Double totalPrice;
     private LocalDateTime orderDate;
+    private String username;
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
@@ -24,5 +25,6 @@ public class OrderResponseDTO {
         private String title;
         private Integer quantity;
         private Double price;
+        private String coverURL;
     }
 }

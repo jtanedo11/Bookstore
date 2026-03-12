@@ -33,8 +33,10 @@ public class CartService {
 
     public CartResponseDTO addToCart(Long userId, Long bookId, int quantity) {
 
-        User user = userRepository.findById(userId).orElseThrow();
-        Book book = bookRepository.findById(bookId).orElseThrow();
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found."));
+        Book book = bookRepository.findById(bookId)
+                .orElseThrow(() -> new RuntimeException("Book not found."));
 
         Cart cart = cartRepository.findByUser(user)
                 .orElseGet(() -> {
@@ -101,7 +103,9 @@ public class CartService {
                 .orElseThrow(() -> new RuntimeException("Item not in cart"));
 
         cartItemsRepository.delete(cartItem);
+        cart.getCartItems().remove(cartItem);
         recalculateCartTotal(cart);
+        cartRepository.save(cart);
 
         return mapCartToDTO(cart);
     }
@@ -111,12 +115,6 @@ public class CartService {
                 .mapToDouble(ci -> ci.getBook().getPrice() * ci.getQuantity())
                 .sum();
         cart.setTotalPrice(total);
-
-//        if (cart.getCartItems().isEmpty()) {
-//            cartRepository.delete(cart);
-//        } else {
-//            cartRepository.save(cart);
-//        }
     }
 
     // Map Cart entity to DTO
@@ -125,7 +123,7 @@ public class CartService {
                 .map(ci -> new CartResponseDTO.CartItemDTO(
                         ci.getBook().getId(),
                         ci.getBook().getTitle(),
-                        ci.getBook().getIsbn(),
+                        ci.getBook().getCoverURL(),
                         ci.getBook().getPrice(),
                         ci.getQuantity()
                 ))

@@ -21,7 +21,7 @@ public class CartResponseDTO {
     public static class CartItemDTO {
         private Long bookId;
         private String bookTitle;
-        private String bookIsbn;
+        private String coverURL;
         private Double bookPrice;
         private Integer quantity;
     }
